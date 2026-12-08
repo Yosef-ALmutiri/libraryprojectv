@@ -1,2 +1,15 @@
+# Python
 __pycache__/
 *.pyc
+
+# Virtual environments
+venv/
+.venv/
+
+# Local database (create it with: python manage.py migrate)
+db.sqlite3
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
