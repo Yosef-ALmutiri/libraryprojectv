@@ -1,10 +1,8 @@
-from django.shortcuts import render
-from .models import Book
-from .models import Address
-from django.db.models import Count, Sum, Avg, Min, Max, Q
-from .models import Book, Publisher
-from django.shortcuts import render, redirect
+from django.db.models import Avg, Count, Max, Min, Q, Sum
+from django.shortcuts import get_object_or_404, redirect, render
+
 from .forms import BookForm
+from .models import Address, Book, Publisher
 
 
 def index(request):
@@ -60,7 +58,7 @@ def __getBooksList():
 
 def search_books(request):
     if request.method == "POST":
-        string = request.POST.get("keyword").lower()
+        string = request.POST.get("keyword", "").strip().lower()
         isTitle = request.POST.get("option1")
         isAuthor = request.POST.get("option2")
 
@@ -87,7 +85,7 @@ def simple_query(request):
 
 
 def complex_query(request):
-    mybooks = books = (
+    mybooks = (
         Book.objects.filter(author__isnull=False)
         .filter(title__icontains="and")
         .filter(edition__gte=2)
@@ -241,8 +239,8 @@ def addbook(request):
     if request.method == "POST":
         title = request.POST.get("title")
         author = request.POST.get("author")
-        price = request.POST.get("price")
-        edition = request.POST.get("edition")
+        price = request.POST.get("price") or 0
+        edition = request.POST.get("edition") or 1
         Book.objects.create(title=title, author=author, price=price, edition=edition)
         return redirect("listbooks")
 
@@ -250,12 +248,12 @@ def addbook(request):
 
 
 def editbook(request, id):
-    book = Book.objects.get(id=id)
+    book = get_object_or_404(Book, id=id)
     if request.method == "POST":
         book.title = request.POST.get("title")
         book.author = request.POST.get("author")
-        book.price = request.POST.get("price")
-        book.edition = request.POST.get("edition")
+        book.price = request.POST.get("price") or 0
+        book.edition = request.POST.get("edition") or 1
         book.save()
         return redirect("listbooks")
 
@@ -263,7 +261,7 @@ def editbook(request, id):
 
 
 def deletebook(request, id):
-    book = Book.objects.get(id=id)
+    book = get_object_or_404(Book, id=id)
     book.delete()
     return redirect("listbooks")
 
@@ -271,6 +269,7 @@ def deletebook(request, id):
 def listbooks2(request):
     books = Book.objects.all()
     return render(request, 'bookmodule/listbooks2.html', {'books': books})
+
 
 def addbook2(request):
     if request.method == 'POST':
@@ -282,10 +281,11 @@ def addbook2(request):
         form = BookForm()
     return render(request, 'bookmodule/addbook2.html', {'form': form})
 
+
 def editbook2(request, id):
-    book = Book.objects.get(id=id)
+    book = get_object_or_404(Book, id=id)
     if request.method == 'POST':
-        form = BookForm(request.POST, instance=book) 
+        form = BookForm(request.POST, instance=book)
         if form.is_valid():
             form.save()
             return redirect('listbooks2')
@@ -293,7 +293,8 @@ def editbook2(request, id):
         form = BookForm(instance=book)
     return render(request, 'bookmodule/editbook2.html', {'form': form, 'book': book})
 
+
 def deletebook2(request, id):
-    book = Book.objects.get(id=id)
+    book = get_object_or_404(Book, id=id)
     book.delete()
     return redirect('listbooks2')
