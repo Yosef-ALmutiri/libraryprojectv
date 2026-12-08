@@ -21,7 +21,11 @@ TEMPLATE_DIR = os.path.join(BASE_DIR, "apps" + os.sep + "templates")
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-=!17(1i%+jv(+8z%d%1nb4ow^pm_jn%dj1$d9(+i0-(t9rf83-'
+# For a real deployment, set DJANGO_SECRET_KEY in the environment
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-=!17(1i%+jv(+8z%d%1nb4ow^pm_jn%dj1$d9(+i0-(t9rf83-',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
